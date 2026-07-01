@@ -7,6 +7,22 @@
   <link href="style.css" rel="stylesheet" type="text/css" />
 </head>
 <body>
+  <div id="difficulty-modal" class="difficulty-modal" role="dialog" aria-modal="true" aria-labelledby="difficulty-title">
+    <div class="difficulty-modal__panel">
+      <p class="difficulty-modal__eyebrow">Choose your challenge</p>
+      <h2 id="difficulty-title">Select a difficulty</h2>
+      <p class="difficulty-modal__copy">Pick Easy, Medium, or Hard before you start collecting cans.</p>
+      <div class="difficulty-options">
+        <button type="button" class="difficulty-option" data-difficulty="easy">Easy</button>
+        <button type="button" class="difficulty-option" data-difficulty="medium">Medium</button>
+        <button type="button" class="difficulty-option" data-difficulty="hard">Hard</button>
+      </div>
+      <p class="difficulty-modal__link-copy">
+        Wanna know more about out charity? Check out more here:
+        <a href="https://www.charitywater.org/" target="_blank" rel="noreferrer">https://www.charitywater.org/</a>
+      </p>
+    </div>
+  </div>
   <div class="container">
     <h1>Water Quest</h1>
     <p class="game-instructions">Collect 20 items to complete the game!</p>

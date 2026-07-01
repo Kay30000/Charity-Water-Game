@@ -20,14 +20,104 @@ Fonts:
 
 * {
   box-sizing: border-box;
+  font-family: Avenir, "Avenir Next", "Segoe UI", sans-serif;
+  font-style: oblique;
+  font-weight: 500;
 }
 
 body {
-  font-family: Arial, sans-serif;
   margin: 0;
   padding: clamp(16px, 4vw, 30px);
-  background-color: #f0f0f0;
+  background: linear-gradient(160deg, #f7fbff 0%, #edf6ff 45%, #fef7e9 100%);
   color: #333;
+}
+
+.difficulty-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 21, 37, 0.72);
+  backdrop-filter: blur(8px);
+  z-index: 30;
+}
+
+.difficulty-modal.is-hidden {
+  display: none;
+}
+
+.difficulty-modal__panel {
+  width: min(520px, 100%);
+  border-radius: 24px;
+  padding: clamp(24px, 5vw, 36px);
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.24);
+  text-align: center;
+  border: 2px solid rgba(46, 157, 247, 0.15);
+}
+
+.difficulty-modal__eyebrow {
+  margin: 0 0 10px;
+  color: #2e9df7;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.difficulty-modal__panel h2 {
+  margin: 0 0 12px;
+  font-size: clamp(26px, 5vw, 34px);
+}
+
+.difficulty-modal__copy {
+  margin: 0 0 24px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.difficulty-options {
+  display: grid;
+  gap: 12px;
+}
+
+.difficulty-modal__link-copy {
+  margin: 20px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #1f2d3d;
+}
+
+.difficulty-modal__link-copy a {
+  color: #2e9df7;
+  text-decoration: underline;
+  word-break: break-word;
+}
+
+.difficulty-modal__link-copy a:hover,
+.difficulty-modal__link-copy a:focus-visible {
+  filter: brightness(0.9);
+}
+
+.difficulty-option {
+  width: 100%;
+  margin: 0;
+  background: linear-gradient(135deg, #2e9df7, #159a48);
+}
+
+.difficulty-option[data-difficulty="medium"] {
+  background: linear-gradient(135deg, #ff902a, #f7b733);
+}
+
+.difficulty-option[data-difficulty="hard"] {
+  background: linear-gradient(135deg, #f5402c, #d93624);
+}
+
+.difficulty-option:hover,
+.difficulty-option:focus-visible {
+  filter: brightness(1.05);
 }
 
 .container {
@@ -145,6 +235,30 @@ button {
   width: min(240px, 100%);
   margin: 30px auto 0;
   transition: background-color 0.2s;
+}
+
+button:hover,
+button:focus-visible {
+  filter: brightness(0.96);
+}
+
+#start-game.is-flashing-start-over {
+  animation: startOverFlash 6s infinite;
+}
+
+@keyframes startOverFlash {
+  0%, 16.66%, 33.32% {
+    background-color: #4CAF50;
+    color: #ffffff;
+  }
+  8.33%, 24.99% {
+    background-color: #FFC907;
+    color: #000000;
+  }
+  33.33%, 100% {
+    background-color: #4CAF50;
+    color: #ffffff;
+  }
 }
 
 #pause-game {

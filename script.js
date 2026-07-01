@@ -1,12 +1,30 @@
 // Game configuration and state variables
-const GOAL_CANS = 25;        // Total items needed to collect
+const GOAL_CANS = 20;        // Total items needed to collect
+const DIFFICULTIES = {
+  easy: {
+    label: 'Easy',
+    timeLimit: 30,
+    spawnInterval: 1000,
+  },
+  medium: {
+    label: 'Medium',
+    timeLimit: 25,
+    spawnInterval: 900,
+  },
+  hard: {
+    label: 'Hard',
+    timeLimit: 20,
+    spawnInterval: 810,
+  },
+};
 let currentCans = 0;         // Current number of items collected
 let gameActive = false;      // Tracks if game is currently running
 let gamePaused = false;      // Tracks whether the spawn loop is paused
 let spawnInterval;           // Holds the interval for spawning items
 let timerInterval;           // Holds the interval for the countdown timer
-let timeLeft = 30;           // Countdown timer value in seconds
+let timeLeft = DIFFICULTIES.easy.timeLimit; // Countdown timer value in seconds
 let confettiInterval;        // Holds the interval for confetti cleanup
+let selectedDifficulty = null;
 
 function updateCanCount() {
   document.getElementById('current-cans').textContent = currentCans;
@@ -14,6 +32,55 @@ function updateCanCount() {
 
 function updateTimer() {
   document.getElementById('timer').textContent = timeLeft;
+}
+
+function startTimerLoop() {
+  timerInterval = setInterval(() => {
+    if (!gameActive || gamePaused) return;
+
+    timeLeft -= 1;
+    updateTimer();
+
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      updateTimer();
+      endGame();
+    }
+  }, 1000);
+}
+
+function startSpawnLoop() {
+  spawnInterval = setInterval(spawnWaterCan, selectedDifficulty.spawnInterval);
+}
+
+function showDifficultyModal() {
+  document.getElementById('difficulty-modal').classList.remove('is-hidden');
+}
+
+function hideDifficultyModal() {
+  document.getElementById('difficulty-modal').classList.add('is-hidden');
+}
+
+function setDifficulty(level) {
+  selectedDifficulty = DIFFICULTIES[level];
+  timeLeft = selectedDifficulty.timeLimit;
+  updateTimer();
+  hideDifficultyModal();
+}
+
+function prepareForNewGame() {
+  gameActive = false;
+  gamePaused = false;
+  currentCans = 0;
+  clearInterval(spawnInterval);
+  clearInterval(timerInterval);
+  document.getElementById('pause-game').textContent = 'Pause';
+  document.getElementById('start-game').textContent = 'Start Game';
+  document.getElementById('start-game').classList.remove('is-flashing-start-over');
+  document.getElementById('confetti-layer').innerHTML = '';
+  createGrid();
+  updateCanCount();
+  selectedDifficulty = null;
 }
 
 function showConfetti() {
@@ -82,28 +149,26 @@ document.querySelector('.game-grid').addEventListener('click', event => {
 // Initializes and starts a new game
 function startGame() {
   if (gameActive) return; // Prevent starting a new game if one is already active
+  if (document.getElementById('start-game').textContent === 'Start Over?') {
+    prepareForNewGame();
+    showDifficultyModal();
+    return;
+  }
+  if (!selectedDifficulty) {
+    showDifficultyModal();
+    return;
+  }
   gameActive = true;
   gamePaused = false;
   currentCans = 0;
-  timeLeft = 30;
+  timeLeft = selectedDifficulty.timeLimit;
   document.getElementById('start-game').textContent = 'Start Game';
   updateCanCount();
   updateTimer();
   createGrid(); // Set up the game grid
   document.getElementById('confetti-layer').innerHTML = '';
-  spawnInterval = setInterval(spawnWaterCan, 1000); // Spawn water cans every second
-  timerInterval = setInterval(() => {
-    if (!gameActive || gamePaused) return;
-
-    timeLeft -= 1;
-    updateTimer();
-
-    if (timeLeft <= 0) {
-      timeLeft = 0;
-      updateTimer();
-      endGame();
-    }
-  }, 1000);
+  startSpawnLoop(); // Spawn water cans at the selected difficulty pace
+  startTimerLoop();
 }
 
 function pauseGame() {
@@ -114,19 +179,8 @@ function pauseGame() {
   if (gamePaused) {
     gamePaused = false;
     pauseButton.textContent = 'Pause';
-    spawnInterval = setInterval(spawnWaterCan, 1000);
-    timerInterval = setInterval(() => {
-      if (!gameActive || gamePaused) return;
-
-      timeLeft -= 1;
-      updateTimer();
-
-      if (timeLeft <= 0) {
-        timeLeft = 0;
-        updateTimer();
-        endGame();
-      }
-    }, 1000);
+    startSpawnLoop();
+    startTimerLoop();
     return;
   }
 
@@ -142,14 +196,21 @@ function endGame() {
   clearInterval(timerInterval); // Stop the countdown timer
   document.getElementById('pause-game').textContent = 'Pause';
   document.getElementById('start-game').textContent = 'Start Over?';
+  document.getElementById('start-game').classList.add('is-flashing-start-over');
 
-  if (currentCans >= 20) {
+  if (currentCans >= GOAL_CANS) {
     showConfetti();
   }
 }
+
+document.querySelectorAll('.difficulty-option').forEach(button => {
+  button.addEventListener('click', () => setDifficulty(button.dataset.difficulty));
+});
 
 // Set up click handler for the start button
 document.getElementById('start-game').addEventListener('click', startGame);
 
 // Set up click handler for the pause button
 document.getElementById('pause-game').addEventListener('click', pauseGame);
+
+showDifficultyModal();
